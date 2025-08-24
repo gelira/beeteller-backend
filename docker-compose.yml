@@ -1,0 +1,23 @@
+services:
+  db:
+    container_name: db
+    image: postgres:17-alpine
+    restart: always
+    shm_size: 256mb
+    env_file:
+      - ./beeteller/.db.env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - 127.0.0.1:5432:5432
+
+  adminer:
+    image: adminer
+    restart: always
+    depends_on:
+      - db
+    ports:
+      - 127.0.0.1:8080:8080
+
+volumes:
+  pgdata:
