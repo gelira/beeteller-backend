@@ -83,7 +83,7 @@ def create_transactions_randomly(ispb, quantity):
             pagador = random.choice(remaining_accounts)
 
             moment = timezone.now()
-            end_to_end_id = generate_end_to_end_id(ispb, moment)
+            end_to_end_id = generate_end_to_end_id(pagador['ispb'], moment)
 
             PixMessage.objects.create(
                 campoLivre='',
