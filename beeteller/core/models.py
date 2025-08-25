@@ -11,11 +11,11 @@ class PixMessage(models.Model):
     pagadorTipoConta = models.CharField(max_length=20)
     recebedorNome = models.CharField(max_length=200)
     recebedorCpfCnpj = models.CharField(max_length=14)
-    recebedorIspb = models.CharField(max_length=8)
+    recebedorIspb = models.CharField(max_length=8, db_index=True)
     recebedorAgencia = models.CharField(max_length=20)
     recebedorContaTransacional = models.CharField(max_length=20)
     recebedorTipoConta = models.CharField(max_length=20)
     campoLivre = models.TextField(blank=True)
-    txId = models.CharField(max_length=35)
+    txId = models.CharField(max_length=35, unique=True)
     dataHoraPagamento = models.DateTimeField()
 
