@@ -1,8 +1,9 @@
-import random, string
+import random
 from django.db import transaction
 from django.utils import timezone
 
 from core.models import PixMessage
+from core.utils import generate_random_str
 
 ACCOUNTS = [
     {'nome': 'Flavio José', 'cpfCnpj': '77615678291', 'ispb': '32074986', 'agencia': '0361', 'contaTransacional': '1210098', 'tipoConta': 'CACC'},
@@ -36,11 +37,6 @@ ACCOUNTS = [
     {'nome': 'André Oliveira', 'cpfCnpj': '34567890129', 'ispb': '58160789', 'agencia': '1256', 'contaTransacional': '3344772', 'tipoConta': 'CACC'},
     {'nome': 'Gabriela Farias', 'cpfCnpj': '90123456781', 'ispb': '58160789', 'agencia': '2267', 'contaTransacional': '7788226', 'tipoConta': 'SVGS'}
 ]
-
-CHARSET = string.ascii_letters + string.digits
-
-def generate_random_str(length):
-    return ''.join(random.choices(CHARSET, k=length))
 
 def generate_end_to_end_id(ispb, moment):
     moment_str = moment.strftime('%Y%m%d%H%M')
