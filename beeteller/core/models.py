@@ -10,6 +10,7 @@ class InteractionStream(models.Model):
     nextInteractionId = models.CharField(max_length=12, default='', db_index=True)
     ispb = models.CharField(max_length=8, db_index=True)
     readed = models.BooleanField(default=False)
+    multipart = models.BooleanField(default=True)
 
     class Meta:
         constraints = [
