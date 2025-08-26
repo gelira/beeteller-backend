@@ -10,22 +10,29 @@ from core.services import (
     create_transactions_randomly,
     create_interaction_stream,
     fetch_pix_messages_for_stream,
-    create_pull_next_uri
+    create_interaction_uri
 )
 
-def generate_pix_message_stream_response(interaction, multipart):
+def generate_pix_message_stream_response(interaction, multipart, start = False):
     next_interaction = create_interaction_stream(
         interaction.ispb,
-        interaction.messageStream,
-        True
+        interaction.messageStream
     )
+
+    interaction.nextInteractionId = next_interaction.interactionId
+    interaction.multipart = multipart
+    interaction.readed = True
+    interaction.save()
 
     qs = fetch_pix_messages_for_stream(interaction.ispb, multipart)
     empty = qs.count() <= 0
 
     headers = {
-        'Pull-Next': create_pull_next_uri(next_interaction)
+        'Pull-Next': create_interaction_uri(next_interaction)
     }
+
+    if start:
+        headers['Start-Interaction'] = create_interaction_uri(interaction)
 
     if empty:
         return Response(status=204, headers=headers)
@@ -48,10 +55,10 @@ class StartStreamView(APIView):
 
         try:
             with transaction.atomic():
-                stream = MessageStream.objects.create(ispb=ispb)
-                interaction = create_interaction_stream(ispb, stream)
+                message_stream = MessageStream.objects.create(ispb=ispb)
+                interaction = create_interaction_stream(ispb, message_stream)
 
-                return generate_pix_message_stream_response(interaction, multipart)
+                return generate_pix_message_stream_response(interaction, multipart, True)
 
         except ProgrammingError:
             return Response(status=429)
