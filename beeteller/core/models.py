@@ -17,5 +17,5 @@ class PixMessage(models.Model):
     recebedorTipoConta = models.CharField(max_length=20)
     campoLivre = models.TextField(blank=True)
     txId = models.CharField(max_length=35, unique=True)
-    dataHoraPagamento = models.DateTimeField()
+    dataHoraPagamento = models.DateTimeField(db_index=True)
 
