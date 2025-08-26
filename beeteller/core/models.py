@@ -6,14 +6,14 @@ class MessageStream(models.Model):
 
 class InteractionStream(models.Model):
     messageStream = models.ForeignKey(MessageStream, on_delete=models.PROTECT)
-    interactionId = models.CharField(max_length=12, default='start', db_index=True)
+    interactionId = models.CharField(max_length=12, db_index=True)
+    nextInteractionId = models.CharField(max_length=12, default='', db_index=True)
     ispb = models.CharField(max_length=8, db_index=True)
 
     class Meta:
         constraints = [
             models.UniqueConstraint(
                 fields=['interactionId', 'ispb'],
-                condition=~models.Q(interactionId='start'),
                 name='unique_interaction_id_for_ispb'
             )
         ]
