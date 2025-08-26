@@ -2,7 +2,7 @@ import random, string
 from django.db import transaction
 from django.utils import timezone
 
-from .models import PixMessage
+from core.models import PixMessage
 
 ACCOUNTS = [
     {'nome': 'Flavio José', 'cpfCnpj': '77615678291', 'ispb': '32074986', 'agencia': '0361', 'contaTransacional': '1210098', 'tipoConta': 'CACC'},
