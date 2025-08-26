@@ -12,7 +12,7 @@ class InteractionStream(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(
-                fields=['messageStream', 'ispb'],
+                fields=['interactionId', 'ispb'],
                 name='unique_interaction_id_for_ispb'
             )
         ]
