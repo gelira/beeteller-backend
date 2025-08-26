@@ -4,6 +4,22 @@ class MessageStream(models.Model):
     ispb = models.CharField(max_length=8, db_index=True)
     interrupted = models.BooleanField(default=False)
 
+class InteractionStream(models.Model):
+    messageStream = models.ForeignKey(MessageStream, on_delete=models.PROTECT)
+    interactionId = models.CharField(max_length=12, db_index=True)
+    ispb = models.CharField(max_length=8, db_index=True)
+    readed = models.BooleanField(default=False)
+    multipart = models.BooleanField()
+    sequence = models.IntegerField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['messageStream', 'ispb'],
+                name='unique_interaction_id_for_ispb'
+            )
+        ]
+
 class PixMessage(models.Model):
     endToEndId = models.CharField(max_length=32, unique=True)
     valor = models.DecimalField(max_digits=50, decimal_places=2)
