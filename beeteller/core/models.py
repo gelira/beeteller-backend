@@ -23,3 +23,6 @@ class PixMessage(models.Model):
     txId = models.CharField(max_length=35, unique=True)
     dataHoraPagamento = models.DateTimeField(db_index=True)
 
+    class Meta:
+        ordering = ['dataHoraPagamento']
+
