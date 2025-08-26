@@ -8,9 +8,6 @@ class InteractionStream(models.Model):
     messageStream = models.ForeignKey(MessageStream, on_delete=models.PROTECT)
     interactionId = models.CharField(max_length=12, db_index=True)
     ispb = models.CharField(max_length=8, db_index=True)
-    readed = models.BooleanField(default=False)
-    multipart = models.BooleanField()
-    sequence = models.IntegerField()
 
     class Meta:
         constraints = [
@@ -38,6 +35,11 @@ class PixMessage(models.Model):
     campoLivre = models.TextField(blank=True)
     txId = models.CharField(max_length=35, unique=True)
     dataHoraPagamento = models.DateTimeField(db_index=True)
+    interactionStream = models.ForeignKey(
+        InteractionStream,
+        on_delete=models.SET_NULL,
+        null=True
+    )
 
     class Meta:
         ordering = ['dataHoraPagamento']
