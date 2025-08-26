@@ -16,8 +16,9 @@ Including another URLconf
 """
 from django.urls import path
 
-from core.views import UtilView
+from core.views import UtilView, StartStreamView
 
 urlpatterns = [
-    path('api/util/msgs/<str:ispb>/<int:quantity>', UtilView.as_view(), name='util-msgs')
+    path('api/util/msgs/<str:ispb>/<int:quantity>', UtilView.as_view(), name='util-msgs'),
+    path('api/pix/<str:ispb>/stream/start', StartStreamView.as_view(), name='start-stream'),
 ]
