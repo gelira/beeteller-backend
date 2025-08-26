@@ -1,5 +1,9 @@
 from django.db import models
 
+class MessageStream(models.Model):
+    ispb = models.CharField(max_length=8, db_index=True)
+    interrupted = models.BooleanField(default=False)
+
 class PixMessage(models.Model):
     endToEndId = models.CharField(max_length=32, unique=True)
     valor = models.DecimalField(max_digits=50, decimal_places=2)
