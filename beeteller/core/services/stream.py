@@ -17,5 +17,5 @@ def fetch_pix_messages_for_stream(ispb, multipart):
     
     return qs[:1]
 
-def create_interaction_uri(interaction):
-    return f'/api/pix/{interaction.ispb}/stream/{interaction.interactionId}'
+def create_interaction_uri(ispb, interaction_id):
+    return f'/api/pix/{ispb}/stream/{interaction_id}'

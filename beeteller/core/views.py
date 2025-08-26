@@ -4,7 +4,7 @@ from django.shortcuts import get_object_or_404
 from rest_framework.views import APIView
 from rest_framework.response import Response
 
-from core.models import MessageStream, InteractionStream
+from core.models import MessageStream, InteractionStream, PixMessage
 from core.serializers import PixMessageSerializer
 from core.services import (
     create_transactions_randomly,
@@ -28,11 +28,17 @@ def generate_pix_message_stream_response(interaction, multipart, start = False):
     empty = qs.count() <= 0
 
     headers = {
-        'Pull-Next': create_interaction_uri(next_interaction)
+        'Pull-Next': create_interaction_uri(
+            interaction.ispb,
+            interaction.nextInteractionId
+        )
     }
 
     if start:
-        headers['Start-Interaction'] = create_interaction_uri(interaction)
+        headers['Start-Interaction'] = create_interaction_uri(
+            interaction.ispb,
+            interaction.interactionId
+        )
 
     if empty:
         return Response(status=204, headers=headers)
@@ -47,6 +53,35 @@ def generate_pix_message_stream_response(interaction, multipart, start = False):
     else:
         ser = PixMessageSerializer(qs[0])
     
+    return Response(status=200, headers=headers, data=ser.data)
+
+def check_readed_interaction(interaction):
+    if not interaction.readed:
+        if interaction.messageStream.interrupted:
+            return Response(status=410)
+        
+        return None
+    
+    qs = PixMessage.objects.filter(interactionStream=interaction)
+
+    headers = {
+        'Pull-Next': create_interaction_uri(
+            interaction.ispb,
+            interaction.nextInteractionId
+        )
+    }
+
+    count = qs.count()
+
+    if count <= 0:
+        return Response(status=204, headers=headers)
+
+    if interaction.multipart or count > 1:
+        ser = PixMessageSerializer(qs, many=True)
+
+    else:
+        ser = PixMessageSerializer(qs.first())
+
     return Response(status=200, headers=headers, data=ser.data)
 
 class StartStreamView(APIView):
@@ -65,13 +100,18 @@ class StartStreamView(APIView):
 
 class InteractionStreamView(APIView):
     def get(self, request, ispb=None, interaction_id=None):
-        multipart = request.headers['accept'] == 'multipart/json'
-
         interaction = get_object_or_404(
             InteractionStream.objects.prefetch_related('messageStream'),
             ispb=ispb,
             interactionId=interaction_id
         )
+
+        response_readed = check_readed_interaction(interaction)
+
+        if response_readed:
+            return response_readed
+
+        multipart = request.headers['accept'] == 'multipart/json'
 
         with transaction.atomic():
             return generate_pix_message_stream_response(interaction, multipart)
