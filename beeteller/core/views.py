@@ -6,6 +6,10 @@ from rest_framework.response import Response
 
 from core.models import MessageStream, InteractionStream, PixMessage
 from core.serializers import PixMessageSerializer
+from core.redis_client import (
+    publish_message_to_ispb_channel,
+    wait_message_from_ispb_channel
+)
 from core.services import (
     create_transactions_randomly,
     create_interaction_stream,
@@ -133,5 +137,6 @@ class InteractionStreamView(APIView):
 class UtilView(APIView):
     def post(self, _, ispb=None, quantity=None):
         create_transactions_randomly(ispb, quantity)
+        publish_message_to_ispb_channel(ispb, f'{quantity}')
 
         return Response(status=204)
