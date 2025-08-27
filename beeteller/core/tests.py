@@ -10,12 +10,14 @@ class MessageStreamsTestCase(TestCase):
 
     def test_limit_simultaneous_streams_by_ispb(self):
         for _ in range(6):
+            # Os 6 primeiros streams vão ser iniciados normalmente
             response = self.client.get(
                 '/api/pix/32074986/stream/start',
                 headers={'accept': 'application/json'}
             )
             self.assertEqual(response.status_code, 200, 'stream opened')
 
+        # O 7o stream n"ao será criado, retornando status 429
         response = self.client.get(
             '/api/pix/32074986/stream/start',
             headers={'accept': 'application/json'}
@@ -33,24 +35,29 @@ class MessageStreamsTestCase(TestCase):
             headers={'accept': 'multipart/json'}
         )
 
+        # Dois streams simultaneos criados com sucesso
         self.assertEqual(stream_1.status_code, 200)
         self.assertEqual(stream_2.status_code, 200)
 
+        # Retornos na forma de lista (Accept: multipart/json)
         self.assertIsInstance(stream_1.data, list)
         self.assertIsInstance(stream_2.data, list)
 
+        # Quantidade máxima de mensagens listadas por interação (10 mensagens)
         self.assertEqual(len(stream_1.data), 10)
         self.assertEqual(len(stream_2.data), 10)
 
         e2e_ids_stream_1 = [x['endToEndId'] for x in stream_1.data]
         e2e_ids_stream_2 = [x['endToEndId'] for x in stream_2.data]
 
+        # Transações de endToEndId diferentes entre cada interação
         for eid in e2e_ids_stream_1:
             self.assertNotIn(eid, e2e_ids_stream_2)
 
         tx_ids_stream_1 = [x['txId'] for x in stream_1.data]
         tx_ids_stream_2 = [x['txId'] for x in stream_2.data]
 
+        # Transações de txId diferentes entre cada interação
         for tid in tx_ids_stream_1:
             self.assertNotIn(tid, tx_ids_stream_2)
 
@@ -59,6 +66,7 @@ class MessageStreamsTestCase(TestCase):
             headers={'accept': 'application/json'}
         )
 
+        # Interação com retorno de apenas uma mensagem (Accept: application/json)
         self.assertEqual(interaction_1.status_code, 200)
         self.assertIsInstance(interaction_1.data, dict)
 
@@ -71,7 +79,7 @@ class MessageStreamsTestCase(TestCase):
 
         end_time = time.perf_counter()
 
+        # Interação com retorno vazio após 8 segundos
         self.assertGreaterEqual(end_time - start_time, 8)
-
         self.assertEqual(interaction_2.status_code, 204)
         self.assertIsNone(interaction_2.data)
