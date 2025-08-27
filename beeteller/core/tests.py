@@ -5,7 +5,7 @@ class MessageStreamsTestCase(TestCase):
     def setUp(self):
         self.client = APIClient()
         self.client.post('/api/util/msgs/32074986/10')
-        self.client.post('/api/util/msgs/60701190/23')
+        self.client.post('/api/util/msgs/60701190/21')
 
     def test_limit_simultaneous_streams_by_ispb(self):
         for _ in range(6):
@@ -35,20 +35,36 @@ class MessageStreamsTestCase(TestCase):
         self.assertEqual(stream_1.status_code, 200)
         self.assertEqual(stream_2.status_code, 200)
 
+        self.assertIsInstance(stream_1.data, list)
+        self.assertIsInstance(stream_2.data, list)
+
         self.assertEqual(len(stream_1.data), 10)
         self.assertEqual(len(stream_2.data), 10)
 
+        e2e_ids_stream_1 = [x['endToEndId'] for x in stream_1.data]
+        e2e_ids_stream_2 = [x['endToEndId'] for x in stream_2.data]
+
+        for eid in e2e_ids_stream_1:
+            self.assertNotIn(eid, e2e_ids_stream_2)
+
+        tx_ids_stream_1 = [x['txId'] for x in stream_1.data]
+        tx_ids_stream_2 = [x['txId'] for x in stream_2.data]
+
+        for tid in tx_ids_stream_1:
+            self.assertNotIn(tid, tx_ids_stream_2)
+
         interaction_1 = self.client.get(
             stream_1.headers['pull-next'],
-            headers={'accept': 'multipart/json'}
+            headers={'accept': 'application/json'}
         )
 
         self.assertEqual(interaction_1.status_code, 200)
-        self.assertEqual(len(interaction_1.data), 3)
+        self.assertIsInstance(interaction_1.data, dict)
 
         interaction_2 = self.client.get(
             stream_2.headers['pull-next'],
-            headers={'accept': 'multipart/json'}
+            headers={'accept': 'application/json'}
         )
 
         self.assertEqual(interaction_2.status_code, 204)
+        self.assertIsNone(interaction_2.data)
