@@ -45,6 +45,13 @@ def generate_pix_message_stream_response(interaction, multipart, start = False):
         )
 
     if empty:
+        result = wait_message_from_ispb_channel(interaction.ispb)
+
+        if result:
+            qs = fetch_pix_messages_for_stream(interaction.ispb, multipart)
+            empty = qs.count() <= 0
+
+    if empty:
         return Response(status=204, headers=headers)
 
     for message in qs:
