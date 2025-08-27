@@ -84,6 +84,13 @@ def check_readed_interaction(interaction):
 
     return Response(status=200, headers=headers, data=ser.data)
 
+def get_interaction(ispb, interaction_id):
+    return get_object_or_404(
+        InteractionStream.objects.prefetch_related('messageStream'),
+        ispb=ispb,
+        interactionId=interaction_id
+    )
+
 class StartStreamView(APIView):
     def get(self, request, ispb=None):
         multipart = request.headers['accept'] == 'multipart/json'
@@ -100,11 +107,7 @@ class StartStreamView(APIView):
 
 class InteractionStreamView(APIView):
     def get(self, request, ispb=None, interaction_id=None):
-        interaction = get_object_or_404(
-            InteractionStream.objects.prefetch_related('messageStream'),
-            ispb=ispb,
-            interactionId=interaction_id
-        )
+        interaction = get_interaction(ispb, interaction_id)
 
         response_readed = check_readed_interaction(interaction)
 
@@ -115,6 +118,17 @@ class InteractionStreamView(APIView):
 
         with transaction.atomic():
             return generate_pix_message_stream_response(interaction, multipart)
+        
+    def delete(self, _, ispb=None, interaction_id=None):
+        interaction = get_interaction(ispb, interaction_id)
+
+        message_stream = interaction.messageStream
+
+        with transaction.atomic():
+            message_stream.interrupted = True
+            message_stream.save()
+
+            return Response(status=200, data={})
 
 class UtilView(APIView):
     def post(self, _, ispb=None, quantity=None):
