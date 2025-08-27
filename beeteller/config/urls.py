@@ -14,9 +14,12 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
-from django.contrib import admin
 from django.urls import path
 
+from core.views import UtilView, StartStreamView, InteractionStreamView
+
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path('api/util/msgs/<str:ispb>/<int:quantity>', UtilView.as_view(), name='util-msgs'),
+    path('api/pix/<str:ispb>/stream/start', StartStreamView.as_view(), name='start-stream'),
+    path('api/pix/<str:ispb>/stream/<str:interaction_id>', InteractionStreamView.as_view(), name='interaction-stream'),
 ]
