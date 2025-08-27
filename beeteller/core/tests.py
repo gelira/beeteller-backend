@@ -1,3 +1,4 @@
+import time
 from django.test import TestCase
 from rest_framework.test import APIClient
 
@@ -61,10 +62,16 @@ class MessageStreamsTestCase(TestCase):
         self.assertEqual(interaction_1.status_code, 200)
         self.assertIsInstance(interaction_1.data, dict)
 
+        start_time = time.perf_counter()
+
         interaction_2 = self.client.get(
             stream_2.headers['pull-next'],
             headers={'accept': 'application/json'}
         )
+
+        end_time = time.perf_counter()
+
+        self.assertGreaterEqual(end_time - start_time, 8)
 
         self.assertEqual(interaction_2.status_code, 204)
         self.assertIsNone(interaction_2.data)
